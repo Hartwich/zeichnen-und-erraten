@@ -228,7 +228,7 @@ function renderIntro(scene: Phaser.Scene, state: RoundScreenState): void {
     layer,
     scene.scale.width / 2,
     scene.scale.height / 2 + 20,
-    state.drawerName ?? state.message ?? zeichnenUndErratenManifest.displayName,
+    state.drawerName ?? state.message ?? zeichnenUndErratenManifest.translations[state.language].displayName,
     {
       fontFamily: theme.titleFont,
       fontSize: "54px",
@@ -251,7 +251,7 @@ function renderResult(scene: Phaser.Scene, state: RoundScreenState): void {
     fontSize: "44px",
     color: theme.ink
   });
-  addText(scene, layer, panelX, 122, state.message ?? zeichnenUndErratenManifest.displayName, {
+  addText(scene, layer, panelX, 122, state.message ?? zeichnenUndErratenManifest.translations[state.language].displayName, {
     fontFamily: theme.bodyFont,
     fontSize: "20px",
     color: theme.muted,

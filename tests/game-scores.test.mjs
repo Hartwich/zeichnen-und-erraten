@@ -21,7 +21,7 @@ test('local totals ignore global room scores and credit drawer and guesser immed
   assert.equal(state.phase, 'locked');
   assert.deepEqual(state.gameScores.map(entry => entry.total).sort(), [0, 1, 1]);
   assert.equal(serverGame.handleInput(state, input, ctx), state);
-  assert.deepEqual(serverGame.buildScore(state).map(entry => entry.delta), [1, 1]);
+  assert.deepEqual(serverGame.buildScore(state, ctx).map(entry => entry.delta), [1, 1]);
   assert.equal(serverGame.toPublicState(state, ctx).revealedWord, state.secretWord);
   assert.deepEqual(serverGame.toPublicState(state, ctx).gameScores, state.gameScores);
 });
@@ -54,7 +54,7 @@ test('timeout reveals the word without awarding points', () => {
   assert.equal(expired.phase, 'locked');
   assert.equal(serverGame.toPublicState(expired, ctx).revealedWord, playing.secretWord);
   assert.ok(expired.gameScores.every(entry => entry.total === 0 && entry.delta === 0));
-  assert.deepEqual(serverGame.buildScore(expired), []);
+  assert.deepEqual(serverGame.buildScore(expired, ctx), []);
 });
 
 test('late joiners appear at zero even when nobody guessed the word', () => {

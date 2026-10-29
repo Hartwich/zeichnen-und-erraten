@@ -1,7 +1,9 @@
+import { zeichnenUndErratenText } from "./catalogText.js";
 import type { GameManifest } from "@open-party-lab/game-core";
 
 export const zeichnenUndErratenManifest = {
   id: "zeichnen-und-erraten",
+  translations: zeichnenUndErratenText,
   displayName: "Zeichnen & Erraten",
   description: "Eine Person zeichnet auf dem Handy, alle anderen raten das Wort.",
   minPlayers: 2,
