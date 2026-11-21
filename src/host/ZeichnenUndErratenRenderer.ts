@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { tokens, tokenColor } from "./platformTheme.js";
 
-type SupportedLanguage = "de" | "en";
+type SupportedLanguage = "de" | "en" | "es" | "fr" | "pt-BR";
 
 /**
  * This screen is chrome, not artwork.
@@ -64,7 +64,13 @@ export function renderZeichnenUndErratenState(
   _message: string,
   language?: SupportedLanguage
 ): void {
-  const en = language === "en";
+  const words = {
+    de: { drawing: "Zeichnet", over: "Runde vorbei", word: "Wort", reveal: "DAS WORT WAR", points: "Zeichnen & Erraten · Punkte", guesses: "Tipps" },
+    en: { drawing: "Drawing", over: "Round over", word: "Word", reveal: "THE WORD WAS", points: "Draw & Guess · Points", guesses: "Guesses" },
+    es: { drawing: "Dibuja", over: "Fin de la ronda", word: "Palabra", reveal: "LA PALABRA ERA", points: "Dibuja y adivina · Puntos", guesses: "Respuestas" },
+    fr: { drawing: "Dessine", over: "Fin de la manche", word: "Mot", reveal: "LE MOT ÉTAIT", points: "Dessine et devine · Points", guesses: "Propositions" },
+    "pt-BR": { drawing: "Desenho", over: "Fim da rodada", word: "Palavra", reveal: "A PALAVRA ERA", points: "Desenhe e adivinhe · Pontos", guesses: "Palpites" }
+  }[language ?? "de"];
   const width = scene.scale.width;
   const height = scene.scale.height;
   const pad = 16;
@@ -134,12 +140,12 @@ export function renderZeichnenUndErratenState(
   const timerText = remainingSeconds === null
     ? null
     : `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2, "0")}`;
-  scene.add.text(pad, pad + 6, `${en ? "Drawing" : "Zeichnet"}: ${state.drawerName ?? "-"}`, {
+  scene.add.text(pad, pad + 6, `${words.drawing}: ${state.drawerName ?? "-"}`, {
     fontFamily: hostTheme.titleFont,
     fontSize: "28px",
     color: tokens().color.text
   });
-  scene.add.text(width * 0.53, pad + 8, reveal ? (en ? "Round over" : "Runde vorbei") : `${en ? "Word" : "Wort"}: ${state.maskedWord ?? ""}`, {
+  scene.add.text(width * 0.53, pad + 8, reveal ? words.over : `${words.word}: ${state.maskedWord ?? ""}`, {
     fontFamily: hostTheme.bodyFont,
     fontSize: "22px",
     color: tokens().color.textSoft
@@ -159,7 +165,7 @@ export function renderZeichnenUndErratenState(
     .setStrokeStyle(2, line, 0.9);
 
   if (reveal) {
-    scene.add.text(panelX + 16, boardY + 12, en ? "THE WORD WAS" : "DAS WORT WAR", {
+    scene.add.text(panelX + 16, boardY + 12, words.reveal, {
       fontFamily: hostTheme.bodyFont, fontSize: "14px", color: tokens().color.textSoft
     });
     const word = scene.add.text(panelX + 16, boardY + 36, state.revealedWord ?? "", {
@@ -171,7 +177,7 @@ export function renderZeichnenUndErratenState(
       wordFontSize -= 2;
       word.setFontSize(wordFontSize);
     }
-    scene.add.text(panelX + 16, boardY + 132, en ? "Draw & Guess · Points" : "Zeichnen & Erraten · Punkte", {
+    scene.add.text(panelX + 16, boardY + 132, words.points, {
       fontFamily: hostTheme.bodyFont, fontSize: "18px", color: tokens().color.text
     });
     const scores = [...(state.gameScores ?? [])].sort((a, b) => b.total - a.total);
@@ -198,7 +204,7 @@ export function renderZeichnenUndErratenState(
     return;
   }
 
-  scene.add.text(panelX + 14, boardY + 12, en ? "Guesses" : "Tipps", {
+  scene.add.text(panelX + 14, boardY + 12, words.guesses, {
     fontFamily: hostTheme.titleFont,
     fontSize: "26px",
     color: tokens().color.text

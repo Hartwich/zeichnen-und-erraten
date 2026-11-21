@@ -4,7 +4,7 @@ import { renderZeichnenUndErratenState } from "./ZeichnenUndErratenRenderer.js";
 import { renderRoundScreens } from "./roundScreens.js";
 import { bindPlatformTheme, tokens } from "./platformTheme.js";
 
-type SupportedLanguage = "de" | "en";
+type SupportedLanguage = "de" | "en" | "es" | "fr" | "pt-BR";
 
 interface HostAppStateLike {
   room?: {
@@ -53,7 +53,12 @@ export class ZeichnenUndErratenHostScene extends Phaser.Scene {
             guesses?: Array<{ playerName: string; guess: string; correct: boolean }>;
           }
         | undefined;
-      const en = state.room?.language === "en";
+      const language = state.room?.language ?? "de";
+      const fallback = {
+        de: "Der Zeichner malt, die anderen raten.", en: "The drawer paints while the others guess.",
+        es: "Una persona dibuja mientras las demás adivinan.", fr: "Une personne dessine pendant que les autres devinent.",
+        "pt-BR": "Uma pessoa desenha enquanto as outras tentam adivinhar."
+      }[language];
 
       this.children.removeAll(true);
       this.cameras.main.setBackgroundColor(tokens().color.background);
@@ -61,8 +66,8 @@ export class ZeichnenUndErratenHostScene extends Phaser.Scene {
       renderZeichnenUndErratenState(
         this,
         gameState ?? {},
-        state.game?.message ?? (en ? "The drawer paints while the others guess." : "Der Zeichner malt, die anderen raten."),
-        state.room?.language
+        state.game?.message ?? fallback,
+        language
       );
     };
     this.unsubscribe = client.subscribe(render);

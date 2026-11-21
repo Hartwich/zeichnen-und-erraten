@@ -1,4 +1,4 @@
-import type { ControllerLayoutKey } from "@open-party-lab/game-core";
+import type { ControllerLayoutKey, SupportedLanguage } from "@open-party-lab/game-core";
 import { zeichnenUndErratenManifest } from "../manifest.js";
 import {
   createDrawingClearInput,
@@ -10,7 +10,7 @@ import {
   createGuessSubmitInput
 } from "./zeichnenUndErratenBindings.js";
 
-type SupportedLanguage = "de" | "en";
+const say = (language: SupportedLanguage, de: string, en: string, es: string, fr: string, pt: string) => ({ de, en, es, fr, "pt-BR": pt })[language];
 
 interface ReadyLayoutModel {
   currentPlayerReady: boolean;
@@ -73,28 +73,28 @@ interface ControllerGameRenderContext {
   onSetReady?: (isReady: boolean) => void;
 }
 
-function formatPhase(phase: string | undefined, en: boolean): string {
+function formatPhase(phase: string | undefined, language: SupportedLanguage): string {
   switch (phase) {
     case "round_intro":
-      return en ? "Round intro" : "Rundenvorbereitung";
+      return say(language, "Rundenvorbereitung", "Round intro", "Preparación", "Préparation", "Preparação");
     case "countdown":
       return "Countdown";
     case "playing":
-      return en ? "Drawing" : "Zeichnen";
+      return say(language, "Zeichnen", "Drawing", "Dibujo", "Dessin", "Desenho");
     case "locked":
-      return en ? "Locked" : "Aufgeloest";
+      return say(language, "Aufgelöst", "Locked", "Resuelta", "Verrouillée", "Resolvida");
     case "result":
-      return en ? "Result" : "Ergebnis";
+      return say(language, "Ergebnis", "Result", "Resultado", "Résultat", "Resultado");
     case "scoreboard":
-      return en ? "Scoreboard" : "Punktestand";
+      return say(language, "Punktestand", "Scoreboard", "Marcador", "Scores", "Placar");
     case "finished":
-      return en ? "Round finished" : "Runde beendet";
+      return say(language, "Runde beendet", "Round finished", "Ronda terminada", "Manche terminée", "Rodada encerrada");
     default:
-      return en ? "Waiting" : "Warten";
+      return say(language, "Warten", "Waiting", "En espera", "En attente", "Aguardando");
   }
 }
 
-function buildReadyModel(context: ControllerGameRenderContext, en: boolean): ReadyLayoutModel | undefined {
+function buildReadyModel(context: ControllerGameRenderContext, language: SupportedLanguage): ReadyLayoutModel | undefined {
   const { state, onSetReady } = context;
   const gameId = state.room?.selectedGameId;
   const selectedGame = gameId ? state.room?.availableGames?.find((entry) => entry.id === gameId) : undefined;
@@ -117,16 +117,14 @@ function buildReadyModel(context: ControllerGameRenderContext, en: boolean): Rea
   );
   const readyCount = players.filter((player) => player.isReady).length;
   const playerCount = players.length;
-  const label = en ? "Next Round" : "Naechste Runde";
+  const label = say(language, "Nächste Runde", "Next round", "Siguiente ronda", "Manche suivante", "Próxima rodada");
 
   return {
     currentPlayerReady,
     readyCount,
     playerCount,
     label,
-    description: en
-      ? `Tap "${label}". Starts when ${readyCount}/${playerCount} are ready.`
-      : `Tippe auf "${label}". Start bei ${readyCount}/${playerCount} bereit.`,
+    description: say(language, `Tippe auf "${label}". Start bei ${readyCount}/${playerCount} bereit.`, `Tap "${label}". Starts when ${readyCount}/${playerCount} are ready.`, `Pulsa "${label}". Empieza cuando ${readyCount}/${playerCount} estén listos.`, `Appuyez sur « ${label} ». Départ quand ${readyCount}/${playerCount} sont prêts.`, `Toque em "${label}". Começa quando ${readyCount}/${playerCount} estiverem prontos.`),
     language: state.room.language,
     onToggleReady: () => onSetReady(!currentPlayerReady)
   };
@@ -137,7 +135,6 @@ export function buildZeichnenUndErratenControllerModel(
 ): DrawingGuessLayoutModel {
   const { state, onInput } = context;
   const language = state.room?.language ?? state.preferredLanguage ?? "de";
-  const en = language === "en";
   const playerId = state.player?.id ?? "";
   const drawState = (state.game?.state ?? {}) as {
     isDrawer?: boolean;
@@ -155,13 +152,13 @@ export function buildZeichnenUndErratenControllerModel(
     kind: "drawing_guess",
     title:
       state.room?.availableGames?.find((game) => game.id === zeichnenUndErratenManifest.id)?.displayName ??
-      (en ? "Draw & Guess" : "Zeichnen & Erraten"),
-    subtitle: formatPhase(state.game?.phase, en),
+      say(language, "Zeichnen & Erraten", "Draw & Guess", "Dibuja y adivina", "Dessine et devine", "Desenhe e adivinhe"),
+    subtitle: formatPhase(state.game?.phase, language),
     helperText:
-      state.game?.message ?? (en ? "One player draws while the others guess." : "Ein Spieler zeichnet, die anderen raten."),
+      state.game?.message ?? say(language, "Eine Person zeichnet, die anderen raten.", "One player draws while the others guess.", "Una persona dibuja y las demás adivinan.", "Une personne dessine, les autres devinent.", "Uma pessoa desenha e as outras adivinham."),
     language,
     disabled: state.game?.phase !== "playing",
-    ready: buildReadyModel(context, en),
+    ready: buildReadyModel(context, language),
     guessResetKey: `${state.game?.roundNumber ?? 0}:${state.game?.phase ?? "idle"}:${drawState.maskedWord ?? ""}`,
     isDrawer: Boolean(drawState.isDrawer),
     wordMask: drawState.maskedWord ?? "_ _ _",

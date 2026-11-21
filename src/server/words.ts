@@ -1,5 +1,6 @@
 import type { SupportedLanguage } from "@open-party-lab/game-core";
 import type { ZeichnenUndErratenWordCategory } from "../protocol.js";
+import { translatedDrawingWord } from "./translatedWords.js";
 
 // Authored bilingual pairs retain the existing category membership and vocabulary.
 export const drawingWords = [
@@ -2846,5 +2847,7 @@ export const drawingWords = [
 ] as const;
 
 export function drawingWordPool(language: SupportedLanguage, category: ZeichnenUndErratenWordCategory): string[] {
-  return drawingWords.filter((entry) => category === "all" || entry.category === category).map((entry) => entry[language]);
+  return drawingWords.filter((entry) => (category === "all" || entry.category === category) &&
+    (language === "de" || language === "en" || translatedDrawingWord(entry.en, language) !== undefined))
+    .map((entry) => translatedDrawingWord(entry.en, language) ?? (language === "de" || language === "en" ? entry[language] : entry.en));
 }

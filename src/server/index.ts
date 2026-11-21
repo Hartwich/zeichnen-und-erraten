@@ -50,6 +50,27 @@ const zeichnenUndErratenText = {
     guessedCorrectly: (name: string, word: string) => `${name} guessed "${word}"!`,
     guessed: (name: string, guess: string) => `${name} guessed: ${guess}`,
     timeUp: (word: string) => `Time is up. The word was "${word}".`
+  },
+  es: {
+    drawerFallback: "Dibujante", playerFallback: "Jugador",
+    ready: (name: string) => `${name} dibujará a continuación. ¿Listos para adivinar?`,
+    drawingNow: (name: string) => `${name} está dibujando.`, cleared: (name: string) => `${name} borró el dibujo.`,
+    guessedCorrectly: (name: string, word: string) => `¡${name} adivinó «${word}»!`, guessed: (name: string, guess: string) => `${name} respondió: ${guess}`,
+    timeUp: (word: string) => `Se acabó el tiempo. La palabra era «${word}».`
+  },
+  fr: {
+    drawerFallback: "Dessinateur", playerFallback: "Joueur",
+    ready: (name: string) => `${name} dessinera bientôt. Prêts à deviner ?`,
+    drawingNow: (name: string) => `${name} dessine en ce moment.`, cleared: (name: string) => `${name} a effacé le dessin.`,
+    guessedCorrectly: (name: string, word: string) => `${name} a trouvé « ${word} » !`, guessed: (name: string, guess: string) => `${name} propose : ${guess}`,
+    timeUp: (word: string) => `Le temps est écoulé. Le mot était « ${word} ».`
+  },
+  "pt-BR": {
+    drawerFallback: "Desenhista", playerFallback: "Jogador",
+    ready: (name: string) => `${name} vai desenhar em seguida. Prontos para adivinhar?`,
+    drawingNow: (name: string) => `${name} está desenhando agora.`, cleared: (name: string) => `${name} apagou o desenho.`,
+    guessedCorrectly: (name: string, word: string) => `${name} acertou “${word}”!`, guessed: (name: string, guess: string) => `${name} chutou: ${guess}`,
+    timeUp: (word: string) => `O tempo acabou. A palavra era “${word}”.`
   }
 } satisfies Record<
   SupportedLanguage,

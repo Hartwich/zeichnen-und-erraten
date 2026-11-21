@@ -76,7 +76,7 @@ interface RoundScreenState {
   phase: string | null;
   message: string | null;
   drawerName: string | null;
-  language: "de" | "en";
+  language: "de" | "en" | "es" | "fr" | "pt-BR";
   players: Array<{ id: string; name: string }>;
   entries: ScoreEntryLike[];
 }
@@ -95,7 +95,10 @@ const copy = {
     standings: "STANDINGS",
     noPoints: "No points yet.",
     waiting: "Ready up for the next round."
-  }
+  },
+  es: { getReady: "Preparaos para dibujar", roundOver: "Fin de la ronda", standings: "CLASIFICACIÓN", noPoints: "Aún no hay puntos.", waiting: "Preparados para la siguiente ronda." },
+  fr: { getReady: "À vos crayons", roundOver: "Fin de la manche", standings: "CLASSEMENT", noPoints: "Pas encore de points.", waiting: "Prêts pour la prochaine manche." },
+  "pt-BR": { getReady: "Preparem-se para desenhar", roundOver: "Fim da rodada", standings: "CLASSIFICAÇÃO", noPoints: "Ainda não há pontos.", waiting: "Preparem-se para a próxima rodada." }
 };
 
 /** Narrows the loosely typed host state this scene receives. */
@@ -136,7 +139,7 @@ function readState(input: unknown): RoundScreenState {
     phase,
     message: typeof state.game?.message === "string" ? state.game.message : null,
     drawerName: typeof state.game?.state?.drawerName === "string" ? state.game.state.drawerName : null,
-    language: state.room?.language === "en" ? "en" : "de",
+    language: state.room?.language === "en" || state.room?.language === "es" || state.room?.language === "fr" || state.room?.language === "pt-BR" ? state.room.language : "de",
     players,
     entries
   };
