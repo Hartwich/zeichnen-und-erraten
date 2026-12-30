@@ -1,17 +1,22 @@
 import Phaser from "phaser";
 import { zeichnenUndErratenManifest } from "../manifest.js";
-import { renderZeichnenUndErratenState } from "./ZeichnenUndErratenRenderer.js";
+import {
+  ZeichnenUndErratenRenderer,
+  type ZeichnenUndErratenRenderState
+} from "./ZeichnenUndErratenRenderer.js";
 import { renderRoundScreens } from "./roundScreens.js";
-import { bindPlatformTheme, tokens } from "./platformTheme.js";
+import { bindPlatformTheme } from "./platformTheme.js";
 
 type SupportedLanguage = "de" | "en" | "es" | "fr" | "pt-BR";
 
 interface HostAppStateLike {
   room?: {
     language?: SupportedLanguage;
+    pausedBy?: unknown;
   } | null;
   game?: {
     phase?: string;
+    roundNumber?: number;
     message?: string;
     state?: unknown;
   } | null;
@@ -31,51 +36,36 @@ export class ZeichnenUndErratenHostScene extends Phaser.Scene {
   create(): void {
     bindPlatformTheme(this.registry);
     const client = this.registry.get("hostClient") as HostClientLike;
+    const renderer = new ZeichnenUndErratenRenderer(this);
 
     let latestState: HostAppStateLike | undefined;
     const render = (state: HostAppStateLike) => {
       latestState = state;
       // Intro and result screens belong to this game, not the platform.
       if (renderRoundScreens(this, state)) {
+        renderer.setVisible(false);
+        renderer.resetStrokes();
         return;
       }
 
-      const gameState = state.game?.state as
-        | {
-            drawerName?: string;
-            maskedWord?: string;
-            finishAt?: number | null;
-            canvasAspectRatio?: number;
-            gameScores?: Array<{ playerId: string; playerName: string; total: number; delta: number }>;
-            revealedWord?: string;
-            winnerName?: string;
-            strokes?: Array<{ id: string; color: string; points: Array<{ x: number; y: number }> }>;
-            guesses?: Array<{ playerName: string; guess: string; correct: boolean }>;
-          }
-        | undefined;
+      const gameState = (state.game?.state as ZeichnenUndErratenRenderState | undefined) ?? {};
       const language = state.room?.language ?? "de";
-      const fallback = {
-        de: "Der Zeichner malt, die anderen raten.", en: "The drawer paints while the others guess.",
-        es: "Una persona dibuja mientras las demás adivinan.", fr: "Une personne dessine pendant que les autres devinent.",
-        "pt-BR": "Uma pessoa desenha enquanto as outras tentam adivinhar."
-      }[language];
+      const roundKey = `${state.game?.roundNumber ?? 0}:${state.game?.phase ?? ""}`;
+      const skipTimerUpdate = Boolean(state.room?.pausedBy) && renderer.hasTimerText();
 
-      this.children.removeAll(true);
-      this.cameras.main.setBackgroundColor(tokens().color.background);
-
-      renderZeichnenUndErratenState(
-        this,
-        gameState ?? {},
-        state.game?.message ?? fallback,
-        language
-      );
+      renderer.render(gameState, language, roundKey, skipTimerUpdate);
     };
     this.unsubscribe = client.subscribe(render);
     const timer = this.time.addEvent({
       delay: 1_000,
       loop: true,
       callback: () => {
-        if (latestState?.game?.phase === "playing" && latestState.game.state) render(latestState);
+        if (latestState?.room?.pausedBy) return;
+        if (latestState?.game?.phase === "playing" && latestState.game.state) {
+          renderer.updateTimer(
+            (latestState.game.state as ZeichnenUndErratenRenderState | undefined) ?? {}
+          );
+        }
       }
     });
     const onResize = () => {
@@ -88,6 +78,7 @@ export class ZeichnenUndErratenHostScene extends Phaser.Scene {
       timer.remove(false);
       this.unsubscribe?.();
       this.unsubscribe = undefined;
+      renderer.destroy();
     });
   }
 }

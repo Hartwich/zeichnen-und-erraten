@@ -28,6 +28,9 @@ import type {
 import { drawingColorPalette, resolveDefaultDrawingColor } from "./zeichnenUndErratenState.js";
 
 const maxGuessFeedEntries = 10;
+const maxStrokes = 180;
+const maxPointsPerStroke = 500;
+const minPointDistanceSq = 1.5e-6;
 const phaseTimings = resolveRoundPhaseTimings(zeichnenUndErratenManifest.phaseDurations);
 
 const zeichnenUndErratenText = {
@@ -202,7 +205,7 @@ function toPublicState(state: ZeichnenUndErratenState, context: ServerGameContex
     drawerName: state.drawerName,
     wordCategory: state.wordCategory,
     maskedWord: state.maskedWord,
-    finishAt: state.finishAt,
+    finishAt: state.finishAt === null ? null : Date.now() + Math.max(0, state.finishAt - context.now),
     roundDurationMs: state.roundDurationMs,
     canvasAspectRatio: state.canvasAspectRatio,
     currentColor: state.currentColor,
@@ -221,9 +224,11 @@ function toControllerStateForPlayer(
   playerId: string
 ): ZeichnenUndErratenControllerState {
   const isDrawer = state.drawerPlayerId === playerId;
+  const publicState = toPublicState(state, context);
 
   return {
-    ...toPublicState(state, context),
+    ...publicState,
+    strokes: isDrawer ? publicState.strokes : [],
     isDrawer,
     secretWord: isDrawer ? state.secretWord : undefined
   };
@@ -365,6 +370,10 @@ export const serverGame: ServerGame<
       }
 
       if (input.type === "draw:start") {
+        if (state.strokes.length >= maxStrokes) {
+          return state;
+        }
+
         const point: DrawingPoint = { x: clamp01(input.x), y: clamp01(input.y) };
         const strokeId = `stroke-${context.now}-${state.strokes.length + 1}`;
 
@@ -393,6 +402,19 @@ export const serverGame: ServerGame<
 
         if (!lastStroke || lastStroke.id !== state.activeStrokeId) {
           return state;
+        }
+
+        if (lastStroke.points.length >= maxPointsPerStroke) {
+          return state;
+        }
+
+        const prevPoint = lastStroke.points[lastStroke.points.length - 1];
+        if (prevPoint) {
+          const dx = point.x - prevPoint.x;
+          const dy = point.y - prevPoint.y;
+          if (dx * dx + dy * dy < minPointDistanceSq) {
+            return state;
+          }
         }
 
         strokes[strokes.length - 1] = {
@@ -468,6 +490,17 @@ export const serverGame: ServerGame<
       guesses,
       updatedAt: context.now,
       message: zeichnenUndErratenText[context.language].guessed(playerName, guess)
+    };
+  },
+  onPause(state, context) {
+    if (!state.activeStrokeId) {
+      return state;
+    }
+
+    return {
+      ...state,
+      activeStrokeId: null,
+      updatedAt: context.now
     };
   },
   tick(state, _deltaMs, context) {

@@ -69,6 +69,7 @@ export const zeichnenUndErratenManifest = {
   audio: { track: { profile: "gentle", bpm: 90, rootMidi: 62, masterGain: 0.11 } },
   hostChrome: { hud: false, roomCode: false },
   controllerChrome: { bare: true, hideSubtitle: true, hideScore: true },
+  broadcast: { hostStateIntervalMs: 33, controllerStateIntervalMs: 100 },
 } as const satisfies GameManifest;
 
 export const manifest = zeichnenUndErratenManifest;
